@@ -1,0 +1,14 @@
+name: Arduino build
+
+on: [push, pull_request]
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++11 -Wall -Wextra -Werror -Isrc tests/protocol.cpp src/TMP610SProtocol.cpp -o /tmp/protocol-test && /tmp/protocol-test
+      - uses: arduino/setup-arduino-cli@v2
+      - run: arduino-cli core install esp32:esp32@3.3.4 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - run: arduino-cli lib install "NimBLE-Arduino@2.3.7"
+      - run: arduino-cli compile --fqbn esp32:esp32:esp32 --library "$GITHUB_WORKSPACE" examples/ReadMeter
